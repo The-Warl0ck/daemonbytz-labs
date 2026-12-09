@@ -193,6 +193,22 @@ ul.clean li { margin-bottom: 0.45rem; }
   font-size: 0.95rem;
 }
 
+/* ---------- deeper layer (for those who know) ----------
+   Present in the document, invisible in the styled view,
+   revealed when the reader selects the page. The old way. */
+.deep-cue {
+  text-align: center;
+  color: var(--line);
+  letter-spacing: 0.6em;
+  margin: 0.5rem 0 0;
+}
+.deep-layer { color: transparent; }
+.deep-layer ::selection,
+.deep-layer::selection {
+  background: var(--purple-deep);
+  color: var(--fel-bright);
+}
+
 /* ---------- footer ---------- */
 footer.site {
   border-top: 1px solid var(--line);
