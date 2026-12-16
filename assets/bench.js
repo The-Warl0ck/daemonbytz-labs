@@ -85,6 +85,61 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
       if (s && s.online) setLive(s); else setDark();
     } catch (e) { setDark(); }
   }
+
+  function renderReply(bodyEl, text) {
+    const fence = text.match(/```(?:html|xml|svg)?\s*\n([\s\S]*?)```/i);
+    let html = null, before = text, after = "";
+    if (fence && /<(html|svg|div|canvas|style|body|head)[\s>]/i.test(fence[1])) {
+      html = fence[1].trim();
+      const idx = text.indexOf(fence[0]);
+      before = text.slice(0, idx).trim();
+      after = text.slice(idx + fence[0].length).trim();
+    } else {
+      const raw = text.match(/<!DOCTYPE html[\s\S]*?<\/html>/i) || text.match(/<html[\s\S]*?<\/html>/i);
+      if (raw) {
+        html = raw[0];
+        const idx = text.indexOf(raw[0]);
+        before = text.slice(0, idx).trim();
+        after = text.slice(idx + raw[0].length).trim();
+      }
+    }
+    bodyEl.textContent = "";
+    if (before) bodyEl.appendChild(document.createTextNode(before));
+    if (html) {
+      const card = document.createElement("div");
+      card.className = "bench-card";
+      const head = document.createElement("div");
+      head.className = "bench-card-head";
+      const chip = document.createElement("span");
+      chip.className = "bench-chip";
+      chip.textContent = "HTML";
+      const label = document.createElement("span");
+      label.className = "bench-card-label";
+      label.textContent = "Live preview — built by the model, rendered in your browser";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bench-code-btn";
+      btn.textContent = "View code";
+      head.append(chip, label, btn);
+      const frame = document.createElement("iframe");
+      frame.className = "bench-frame";
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.setAttribute("title", "Model-built HTML preview");
+      frame.srcdoc = html;
+      const pre = document.createElement("pre");
+      pre.className = "bench-code";
+      pre.hidden = true;
+      pre.textContent = html;
+      btn.addEventListener("click", () => {
+        pre.hidden = !pre.hidden;
+        btn.textContent = pre.hidden ? "View code" : "Hide code";
+      });
+      card.append(head, frame, pre);
+      bodyEl.appendChild(card);
+    }
+    if (after) bodyEl.appendChild(document.createTextNode(after));
+    if (!html && !before && !after) bodyEl.textContent = text;
+  }
   function addLine(who, text) {
     const div = document.createElement("div");
     div.className = "bench-msg " + who;
@@ -117,7 +172,7 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
         if (!r.ok) throw new Error("bad chat");
         const data = await r.json();
         if (data.session) session = data.session;
-        pending.textContent = data.reply || "(no reply)";
+        renderReply(pending, data.reply || "(no reply)");
       } catch (e) {
         pending.textContent = "The bench stopped answering — it may have been taken off the hook.";
         poll();
