@@ -20,27 +20,66 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
   const chatBox = document.getElementById("bench-log");
   const form = document.getElementById("bench-form");
   const input = document.getElementById("bench-input");
+  const toggleBox = document.getElementById("bench-toggle");
   let session = null;
   let live = false;
+  let occupants = [];
+  let selected = null;
 
+  function current() { return occupants.find((o) => o.id === selected) || null; }
   function setDark(msg) {
     live = false;
+    occupants = [];
+    selected = null;
     if (pill) { pill.textContent = "Bench dark"; pill.className = "bench-pill dark"; }
     if (detail) detail.textContent = msg || "Nothing is hooked up right now. The bench lights up when The Warlock puts a system on it — check back, or watch Demon Bite for session announcements.";
-    if (input) input.disabled = true;
+    if (toggleBox) toggleBox.innerHTML = "";
+    if (input) { input.disabled = true; input.placeholder = "The bench is dark right now."; }
     if (form) form.querySelector("button").disabled = true;
+  }
+  function renderToggle() {
+    if (!toggleBox) return;
+    toggleBox.innerHTML = "";
+    for (const o of occupants) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bench-toggle-btn" + (o.id === selected ? " on" : "");
+      b.textContent = o.name + (o.awake ? "" : " (asleep)");
+      b.disabled = !o.awake;
+      b.addEventListener("click", () => {
+        if (selected === o.id) return;
+        selected = o.id;
+        renderToggle();
+        showDetail();
+        addLine("bench", "— You're now talking to " + o.name + " —");
+      });
+      toggleBox.appendChild(b);
+    }
+  }
+  function showDetail() {
+    const o = current();
+    if (!detail || !o) return;
+    detail.textContent = o.name + (o.kind ? " · " + o.kind : "") + (o.note ? " — " + o.note : "");
   }
   function setLive(status) {
     live = true;
+    occupants = status.occupants || [];
+    if (!occupants.length && status.name) occupants = [{ id: "main", name: status.name, kind: status.kind, note: status.note, awake: true }];
     if (pill) { pill.textContent = "On the bench now"; pill.className = "bench-pill live"; }
-    if (detail) detail.textContent = (status.name || "A system") + (status.kind ? " · " + status.kind : "") + (status.note ? " — " + status.note : "");
-    if (input) { input.disabled = false; input.placeholder = "Talk to what's on the bench…"; input.focus(); }
-    if (form) form.querySelector("button").disabled = false;
+    if (!current() || !current().awake) {
+      const first = occupants.find((o) => o.awake) || occupants[0];
+      selected = first ? first.id : null;
+    }
+    renderToggle();
+    showDetail();
+    const anyAwake = occupants.some((o) => o.awake);
+    if (input) { input.disabled = !anyAwake; input.placeholder = anyAwake ? "Talk to what's on the bench…" : "Everything on the bench is asleep right now."; if (anyAwake) input.focus(); }
+    if (form) form.querySelector("button").disabled = !anyAwake;
   }
   async function poll() {
     if (!endpoint) { setDark(); return; }
     try {
-      const r = await fetch(endpoint + "/status", { signal: AbortSignal.timeout(6000) });
+      const r = await fetch(endpoint + "/status", { signal: AbortSignal.timeout(8000) });
       if (!r.ok) throw new Error("bad status");
       const s = await r.json();
       if (s && s.online) setLive(s); else setDark();
@@ -64,7 +103,7 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const text = input.value.trim();
-      if (!text || !live) return;
+      if (!text || !live || !selected) return;
       addLine("you", text);
       input.value = "";
       const pending = addLine("bench", "…");
@@ -72,15 +111,15 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
         const r = await fetch(endpoint + "/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, session }),
-          signal: AbortSignal.timeout(30000),
+          body: JSON.stringify({ message: text, session, occupant: selected }),
+          signal: AbortSignal.timeout(130000),
         });
         if (!r.ok) throw new Error("bad chat");
         const data = await r.json();
         if (data.session) session = data.session;
         pending.textContent = data.reply || "(no reply)";
       } catch (e) {
-        pending.textContent = "The bench stopped answering — it may have been taken off the hook. ";
+        pending.textContent = "The bench stopped answering — it may have been taken off the hook.";
         poll();
       }
     });
