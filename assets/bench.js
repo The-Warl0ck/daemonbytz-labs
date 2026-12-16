@@ -27,6 +27,16 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
   let selected = null;
 
   function current() { return occupants.find((o) => o.id === selected) || null; }
+  // Thread persistence: the conversation lives in the visitor's own browser
+  // (localStorage) so a reload or a dropped tab no longer wipes it. The site
+  // itself stores nothing.
+  const TKEY = "bench-thread-v1";
+  let saved = { session: null, lines: [] };
+  try { const raw = localStorage.getItem(TKEY); if (raw) saved = JSON.parse(raw) || saved; } catch (e) {}
+  if (saved.session) session = saved.session;
+  function persist() { try { localStorage.setItem(TKEY, JSON.stringify(saved)); } catch (e) {} }
+  function record(who, text) { saved.lines.push({ who, text }); if (saved.lines.length > 60) saved.lines = saved.lines.slice(-60); persist(); }
+
   function setDark(msg) {
     live = false;
     occupants = [];
@@ -52,6 +62,7 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
         renderToggle();
         showDetail();
         addLine("bench", "— You're now talking to " + o.name + " —");
+        record("note", "— You're now talking to " + o.name + " —");
       });
       toggleBox.appendChild(b);
     }
@@ -160,6 +171,7 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
       const text = input.value.trim();
       if (!text || !live || !selected) return;
       addLine("you", text);
+      record("you", text);
       input.value = "";
       const pending = addLine("bench", "…");
       try {
@@ -171,8 +183,9 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
         });
         if (!r.ok) throw new Error("bad chat");
         const data = await r.json();
-        if (data.session) session = data.session;
+        if (data.session) { session = data.session; saved.session = session; persist(); }
         renderReply(pending, data.reply || "(no reply)");
+        record("reply", data.reply || "(no reply)");
       } catch (e) {
         pending.textContent = "The bench stopped answering — it may have been taken off the hook.";
         poll();
@@ -202,6 +215,11 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
       rec.onerror = () => { listening = false; micBtn.textContent = "Mic"; micBtn.classList.remove("listening"); };
       try { rec.start(); listening = true; micBtn.textContent = "Listening…"; micBtn.classList.add("listening"); } catch (e) {}
     });
+  }
+  for (const line of saved.lines) {
+    if (line.who === "you") addLine("you", line.text);
+    else if (line.who === "reply") { const b = addLine("bench", ""); renderReply(b, line.text); }
+    else addLine("bench", line.text);
   }
   poll();
   setInterval(poll, 30000);
