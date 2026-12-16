@@ -34,7 +34,7 @@ const BENCH_ENDPOINT = "https://across-generation-genetics-spelling.trycloudflar
     live = true;
     if (pill) { pill.textContent = "On the bench now"; pill.className = "bench-pill live"; }
     if (detail) detail.textContent = (status.name || "A system") + (status.kind ? " · " + status.kind : "") + (status.note ? " — " + status.note : "");
-    if (input) { input.disabled = false; input.focus(); }
+    if (input) { input.disabled = false; input.placeholder = "Talk to what's on the bench…"; input.focus(); }
     if (form) form.querySelector("button").disabled = false;
   }
   async function poll() {
@@ -119,6 +119,7 @@ const BENCH_SLATE = [
   const endpoint = (params.get("bench") || BENCH_ENDPOINT || "").replace(/\/+$/, "");
   const voted = JSON.parse(localStorage.getItem("bench-voted") || "[]");
   const counts = {};
+  let tallyKnown = false;
 
   function render() {
     box.innerHTML = "";
@@ -158,8 +159,8 @@ const BENCH_SLATE = [
       });
       const count = document.createElement("span");
       count.className = "slate-count";
-      const n = counts[c.id];
-      count.textContent = endpoint ? (n == null ? "…" : n + (n === 1 ? " vote" : " votes")) : "Voting opens while the bench is live";
+      const n = counts[c.id] || 0;
+      count.textContent = endpoint ? (tallyKnown ? n + (n === 1 ? " vote" : " votes") : "…") : "Voting opens while the bench is live";
       row.append(btn, count);
       card.append(h, spec, story, row);
       box.appendChild(card);
@@ -169,7 +170,7 @@ const BENCH_SLATE = [
     if (!endpoint) { render(); return; }
     try {
       const r = await fetch(endpoint + "/status", { signal: AbortSignal.timeout(6000) });
-      if (r.ok) { const s = await r.json(); if (s && s.tally) Object.assign(counts, s.tally); }
+      if (r.ok) { const s = await r.json(); if (s && s.tally) { Object.assign(counts, s.tally); tallyKnown = true; } }
     } catch (e) { /* dark bench: counts stay as last known */ }
     render();
   }
