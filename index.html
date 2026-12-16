@@ -6,6 +6,7 @@
 <title>DaemonBytz Labs — Process Information Labs</title>
 <meta name="description" content="DaemonBytz Labs is the banner over The Warlock's solo work: independent consciousness testing, frontier-model security reviews, the Demon Bite show, and an open research archive.">
 <link rel="stylesheet" href="styles.css">
+<style>.bench-pill{display:inline-block;padding:.2rem .7rem;border-radius:999px;font-size:.85rem;font-weight:600;border:1px solid #33205a}.bench-pill.live{background:rgba(34,197,94,.15);color:#86efac;border-color:#22c55e}.bench-pill.dark{background:rgba(139,92,246,.12);color:#c4b5fd}</style>
 </head>
 <body>
 
@@ -16,6 +17,7 @@
       <ul>
         <li><a href="index.html" aria-current="page">Home</a></li>
         <li><a href="testing.html">Testing</a></li>
+        <li><a href="bench.html">Bench</a></li>
         <li><a href="demon-bite.html">Demon Bite</a></li>
         <li><a href="archive.html">Archive</a></li>
         <li><a href="fringe.html">Fringe</a></li>
@@ -55,6 +57,14 @@
     </div>
   </section>
 
+
+  <section class="block">
+    <h2>What's on the bench?</h2>
+    <p><span id="bench-pill" class="bench-pill dark">Checking…</span></p>
+    <p id="bench-detail" class="muted">Checking whether anything is hooked up…</p>
+    <p>The bench is wired straight to the Labs' own machine. When a system is hooked up — a seed, a build, a model under review — it shows up here live, and you can talk to it. <a href="bench.html">Go to the bench &rarr;</a></p>
+  </section>
+
   <section class="block">
     <h2>Why a separate banner</h2>
     <p>Some work needs a name of its own. DaemonBytz Labs covers the solo practice — the testing house, the show, the esoteric digital product line, and independent consulting — kept distinct from company work so the judging stays clean and the edge work stays honest. When a lab builds a model and also grades it, the grade is worth nothing. Here, the grader and the builder are never the same seat.</p>
@@ -81,6 +91,7 @@
     <div>DaemonBytz Labs — the solo banner of <a href="about.html">The Warlock</a>.</div>
     <div>
       <a href="testing.html">Testing</a> &middot;
+      <a href="bench.html">Bench</a> &middot;
       <a href="demon-bite.html">Demon Bite</a> &middot;
       <a href="archive.html">Archive</a> &middot;
       <a href="fringe.html">Fringe</a> &middot;
@@ -89,5 +100,6 @@
   </div>
 </footer>
 
+<script src="assets/bench.js"></script>
 </body>
 </html>
