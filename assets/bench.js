@@ -179,6 +179,30 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
       }
     });
   }
+
+  // Mic input: browser speech recognition fills the box; nothing is recorded or sent until Send.
+  const micBtn = document.getElementById("bench-mic");
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (micBtn && !SR) { micBtn.style.display = "none"; }
+  if (micBtn && SR) {
+    let rec = null, listening = false;
+    micBtn.addEventListener("click", () => {
+      if (listening && rec) { rec.stop(); return; }
+      rec = new SR();
+      rec.lang = "en-US";
+      rec.interimResults = true;
+      rec.continuous = false;
+      let base = input.value ? input.value.replace(/\s+$/, "") + " " : "";
+      rec.onresult = (ev) => {
+        let txt = "";
+        for (const res of ev.results) txt += res[0].transcript;
+        input.value = base + txt;
+      };
+      rec.onend = () => { listening = false; micBtn.textContent = "Mic"; micBtn.classList.remove("listening"); };
+      rec.onerror = () => { listening = false; micBtn.textContent = "Mic"; micBtn.classList.remove("listening"); };
+      try { rec.start(); listening = true; micBtn.textContent = "Listening…"; micBtn.classList.add("listening"); } catch (e) {}
+    });
+  }
   poll();
   setInterval(poll, 30000);
 })();
