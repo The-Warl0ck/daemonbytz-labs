@@ -27,6 +27,10 @@
 .slate-vote button{padding:.45rem 1rem;border-radius:.5rem;border:1px solid #8b5cf6;background:rgba(139,92,246,.15);color:#c4b5fd;font-weight:600;cursor:pointer}
 .slate-vote button:disabled{opacity:.45;cursor:not-allowed}
 .slate-count{font-size:.9rem;opacity:.85}
+.bench-toggle{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem}
+.bench-toggle-btn{padding:.5rem 1rem;border-radius:999px;border:1px solid var(--line,#33205a);background:rgba(0,0,0,.2);color:inherit;font-weight:600;cursor:pointer}
+.bench-toggle-btn.on{border-color:#22c55e;background:rgba(34,197,94,.15);color:#86efac}
+.bench-toggle-btn:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -64,6 +68,7 @@
 
   <section class="block">
     <h2>Talk to it</h2>
+    <div id="bench-toggle" class="bench-toggle" role="group" aria-label="Choose who to talk to"></div>
     <div id="bench-log" class="bench-log" aria-live="polite"></div>
     <form id="bench-form" class="bench-form">
       <input id="bench-input" type="text" placeholder="The bench is dark right now." autocomplete="off" disabled>
