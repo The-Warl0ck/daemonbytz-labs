@@ -174,18 +174,34 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
       record("you", text);
       input.value = "";
       const pending = addLine("bench", "…");
+      const startedAt = Date.now();
       try {
         const r = await fetch(endpoint + "/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, session, occupant: selected }),
-          signal: AbortSignal.timeout(620000),
+          body: JSON.stringify({ message: text, session, occupant: selected, async: true }),
+          signal: AbortSignal.timeout(30000),
         });
         if (!r.ok) throw new Error("bad chat");
-        const data = await r.json();
-        if (data.session) { session = data.session; saved.session = session; persist(); }
-        renderReply(pending, data.reply || "(no reply)");
-        record("reply", data.reply || "(no reply)");
+        const start = await r.json();
+        if (start.session) { session = start.session; saved.session = session; persist(); }
+        let reply = null;
+        for (;;) {
+          await new Promise((res2) => setTimeout(res2, 2000));
+          const jr = await fetch(endpoint + "/job?id=" + encodeURIComponent(start.job), { cache: "no-store", signal: AbortSignal.timeout(15000) });
+          if (!jr.ok) throw new Error("job lost");
+          const j = await jr.json();
+          const secs = Math.round((Date.now() - startedAt) / 1000);
+          if (j.status === "done") { reply = j.reply || "(no reply)"; break; }
+          if (j.status === "error") throw new Error(j.error || "chat error");
+          if (Date.now() - startedAt > 1500000) throw new Error("too long");
+          pending.textContent = j.partial
+            ? j.partial + "\n\n— still writing… " + secs + "s"
+            : "Thinking… " + secs + "s — long answers can take a few minutes; the work keeps running even if this page lets go.";
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }
+        renderReply(pending, reply);
+        record("reply", reply);
       } catch (e) {
         pending.textContent = "The bench stopped answering — it may have been taken off the hook.";
         poll();
