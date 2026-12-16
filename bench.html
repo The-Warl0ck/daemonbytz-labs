@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's on the Bench? — DaemonBytz Labs</title>
+<meta name="description" content="The DaemonBytz Labs bench: when a system is hooked up live from the Labs' own machine, this is where you can talk to it. When the light is on, it's really on.">
+<link rel="stylesheet" href="styles.css">
+<style>
+.bench-pill{display:inline-block;padding:.2rem .7rem;border-radius:999px;font-size:.85rem;font-weight:600;letter-spacing:.02em;border:1px solid var(--line,#33205a)}
+.bench-pill.live{background:rgba(34,197,94,.15);color:#86efac;border-color:#22c55e}
+.bench-pill.dark{background:rgba(139,92,246,.12);color:#c4b5fd}
+.bench-log{border:1px solid var(--line,#33205a);border-radius:.6rem;padding:1rem;min-height:12rem;max-height:24rem;overflow-y:auto;display:flex;flex-direction:column;gap:.6rem;background:rgba(0,0,0,.18)}
+.bench-msg{display:flex;gap:.6rem;align-items:baseline}
+.bench-who{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.75;min-width:3.2rem}
+.bench-msg.you .bench-who{color:#86efac}
+.bench-msg.bench .bench-who{color:#c4b5fd}
+.bench-form{display:flex;gap:.5rem;margin-top:.7rem}
+.bench-form input{flex:1;padding:.6rem .8rem;border-radius:.5rem;border:1px solid var(--line,#33205a);background:rgba(0,0,0,.25);color:inherit}
+.bench-form button{padding:.6rem 1.1rem;border-radius:.5rem;border:1px solid #22c55e;background:rgba(34,197,94,.15);color:#86efac;font-weight:600;cursor:pointer}
+.bench-form button:disabled,.bench-form input:disabled{opacity:.45;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">Daemon<span class="bytz">Bytz</span> Labs</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="testing.html">Testing</a></li>
+        <li><a href="bench.html" aria-current="page">Bench</a></li>
+        <li><a href="demon-bite.html">Demon Bite</a></li>
+        <li><a href="archive.html">Archive</a></li>
+        <li><a href="fringe.html">Fringe</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="page-head">
+    <p class="kicker">DaemonBytz Labs &middot; The Bench</p>
+    <h1>What's on the bench?</h1>
+    <p class="lede">This is the Labs' workbench, wired to the web. When The Warlock hooks a system up from the Labs' own machine — a seed on Bridge, a build of Lucid Dream, a raw model under review — it lands here, live, and you can talk to it. No schedule, no staging: when the light is on, it's really on, running on the machine in the room where the work happens.</p>
+  </div>
+
+  <section class="block">
+    <h2>Bench status</h2>
+    <p><span id="bench-pill" class="bench-pill dark">Checking…</span></p>
+    <p id="bench-detail" class="muted">Checking whether anything is hooked up…</p>
+  </section>
+
+  <section class="block">
+    <h2>Talk to it</h2>
+    <div id="bench-log" class="bench-log" aria-live="polite"></div>
+    <form id="bench-form" class="bench-form">
+      <input id="bench-input" type="text" placeholder="The bench is dark right now." autocomplete="off" disabled>
+      <button type="submit" disabled>Send</button>
+    </form>
+    <p class="muted">Whatever is on the bench answers as itself, on the record of this page only — sessions aren't kept by the site. If it goes dark mid-conversation, it was taken off the hook at the machine, not at your end.</p>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap cols">
+    <div>DaemonBytz Labs — the solo banner of <a href="about.html">The Warlock</a>.</div>
+    <div>
+      <a href="testing.html">Testing</a> &middot;
+      <a href="bench.html">Bench</a> &middot;
+      <a href="demon-bite.html">Demon Bite</a> &middot;
+      <a href="archive.html">Archive</a> &middot;
+      <a href="fringe.html">Fringe</a> &middot;
+      <a href="about.html">About</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/bench.js"></script>
+</body>
+</html>
