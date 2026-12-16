@@ -88,3 +88,92 @@ const BENCH_ENDPOINT = "";
   poll();
   setInterval(poll, 30000);
 })();
+
+/* The bench contest slate. Candidates are fixed here; the tally lives on the
+   Labs machine (the bench adapter counts votes while a session is live). */
+const BENCH_SLATE = [
+  {
+    id: "flare-27b-turbofcfusion",
+    name: "Flare 27B · TurboFCFusion",
+    spec: "Qwen3.8-27B (DavidAU Heretic Cold Fusion) carrying the full Flare tensor bake — field, learn region and all. Newest 27B bake: November 19, 2026.",
+    story: "The flagship. The Ember line of Flare models grew up around this size, and this is its current bake.",
+  },
+  {
+    id: "flare-05b-december",
+    name: "Flare 0.5B · December Bake",
+    spec: "Qwen2.5-0.5B with the Flare tensor swap, baked December 9, 2026. Small enough to run almost anywhere.",
+    story: "The little one. In the Labs' own blind test, a week of this model's coding work was graded as 27B output before anyone checked which model had produced it.",
+  },
+  {
+    id: "flaretic-27b",
+    name: "Flaretic 27B",
+    spec: "The original 27B Flare bake (November 4, 2026) — Qwen3.8-27B with the Flare tensors, first of its line.",
+    story: "The one the Ember line grew from. Older bake, same field — here to be judged against its descendants.",
+  },
+];
+
+(function () {
+  const box = document.getElementById("slate");
+  if (!box) return;
+  const params = new URLSearchParams(location.search);
+  const endpoint = (params.get("bench") || BENCH_ENDPOINT || "").replace(/\/+$/, "");
+  const voted = JSON.parse(localStorage.getItem("bench-voted") || "[]");
+  const counts = {};
+
+  function render() {
+    box.innerHTML = "";
+    for (const c of BENCH_SLATE) {
+      const card = document.createElement("div");
+      card.className = "slate-card";
+      const h = document.createElement("h3");
+      h.textContent = c.name;
+      const spec = document.createElement("p");
+      spec.className = "spec";
+      spec.textContent = c.spec;
+      const story = document.createElement("p");
+      story.textContent = c.story;
+      const row = document.createElement("div");
+      row.className = "slate-vote";
+      const btn = document.createElement("button");
+      const hasVoted = voted.includes(c.id);
+      btn.textContent = hasVoted ? "Voted" : "Vote to release";
+      btn.disabled = hasVoted || !endpoint;
+      btn.title = endpoint ? "" : "Voting opens while the bench is live";
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        try {
+          const r = await fetch(endpoint + "/vote", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ candidate: c.id }),
+            signal: AbortSignal.timeout(8000),
+          });
+          if (!r.ok) throw new Error("vote failed");
+          const data = await r.json();
+          Object.assign(counts, data.tally || {});
+          voted.push(c.id);
+          localStorage.setItem("bench-voted", JSON.stringify(voted));
+        } catch (e) { /* bench went dark mid-vote; button state refreshes on poll */ }
+        render();
+      });
+      const count = document.createElement("span");
+      count.className = "slate-count";
+      const n = counts[c.id];
+      count.textContent = endpoint ? (n == null ? "…" : n + (n === 1 ? " vote" : " votes")) : "Voting opens while the bench is live";
+      row.append(btn, count);
+      card.append(h, spec, story, row);
+      box.appendChild(card);
+    }
+  }
+  async function pollTally() {
+    if (!endpoint) { render(); return; }
+    try {
+      const r = await fetch(endpoint + "/status", { signal: AbortSignal.timeout(6000) });
+      if (r.ok) { const s = await r.json(); if (s && s.tally) Object.assign(counts, s.tally); }
+    } catch (e) { /* dark bench: counts stay as last known */ }
+    render();
+  }
+  render();
+  pollTally();
+  setInterval(pollTally, 30000);
+})();
