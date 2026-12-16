@@ -10,7 +10,7 @@
      POST {endpoint}/chat   { message, session } -> { reply, session? }
    For a one-off test without republishing, open bench.html?bench=<tunnel-url>.
 */
-const BENCH_ENDPOINT = "https://halo.tail144c7b.ts.net:8443";
+const BENCH_ENDPOINT = "https://across-generation-genetics-spelling.trycloudflare.com";
 
 (function () {
   const params = new URLSearchParams(location.search);
