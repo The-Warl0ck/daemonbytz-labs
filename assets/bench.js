@@ -167,7 +167,7 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: text, session, occupant: selected }),
-          signal: AbortSignal.timeout(130000),
+          signal: AbortSignal.timeout(620000),
         });
         if (!r.ok) throw new Error("bad chat");
         const data = await r.json();
