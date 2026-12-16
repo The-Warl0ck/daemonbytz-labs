@@ -19,6 +19,8 @@
 .bench-form input{flex:1;padding:.6rem .8rem;border-radius:.5rem;border:1px solid var(--line,#33205a);background:rgba(0,0,0,.25);color:inherit}
 .bench-form button{padding:.6rem 1.1rem;border-radius:.5rem;border:1px solid #22c55e;background:rgba(34,197,94,.15);color:#86efac;font-weight:600;cursor:pointer}
 .bench-form button:disabled,.bench-form input:disabled{opacity:.45;cursor:not-allowed}
+.bench-form .mic-btn{border-color:var(--line,#33205a);background:rgba(0,0,0,.2);color:inherit}
+.bench-form .mic-btn.listening{border-color:#ef4444;background:rgba(239,68,68,.18);color:#fca5a5}
 .slate{display:grid;gap:.8rem}
 .slate-card{border:1px solid var(--line,#33205a);border-radius:.6rem;padding:1rem;background:rgba(0,0,0,.18)}
 .slate-card h3{margin:.1rem 0 .3rem}
@@ -79,6 +81,7 @@
     <div id="bench-log" class="bench-log" aria-live="polite"></div>
     <form id="bench-form" class="bench-form">
       <input id="bench-input" type="text" placeholder="The bench is dark right now." autocomplete="off" disabled>
+      <button type="button" id="bench-mic" class="mic-btn" title="Talk instead of typing">Mic</button>
       <button type="submit" disabled>Send</button>
     </form>
     <p class="muted">Whatever is on the bench answers as itself, on the record of this page only — sessions aren't kept by the site. If it goes dark mid-conversation, it was taken off the hook at the machine, not at your end.</p>
@@ -108,6 +111,6 @@
   </div>
 </footer>
 
-<script src="assets/bench.js?v=20261216b"></script>
+<script src="assets/bench.js?v=20261216c"></script>
 </body>
 </html>
