@@ -35,7 +35,7 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
     if (detail) detail.textContent = msg || "Nothing is hooked up right now. The bench lights up when The Warlock puts a system on it — check back, or watch Demon Bite for session announcements.";
     if (toggleBox) toggleBox.innerHTML = "";
     if (input) { input.disabled = true; input.placeholder = "The bench is dark right now."; }
-    if (form) form.querySelector("button").disabled = true;
+    if (form) form.querySelector('button[type="submit"]').disabled = true;
   }
   function renderToggle() {
     if (!toggleBox) return;
@@ -74,7 +74,7 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
     showDetail();
     const anyAwake = occupants.some((o) => o.awake);
     if (input) { input.disabled = !anyAwake; input.placeholder = anyAwake ? "Talk to what's on the bench…" : "Everything on the bench is asleep right now."; if (anyAwake) input.focus(); }
-    if (form) form.querySelector("button").disabled = !anyAwake;
+    if (form) form.querySelector('button[type="submit"]').disabled = !anyAwake;
   }
   async function poll() {
     if (!endpoint) { setDark(); return; }
