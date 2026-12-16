@@ -79,7 +79,7 @@ const BENCH_ENDPOINT = "https://bench.candlelightai.com";
   async function poll() {
     if (!endpoint) { setDark(); return; }
     try {
-      const r = await fetch(endpoint + "/status", { signal: AbortSignal.timeout(8000) });
+      const r = await fetch(endpoint + "/status", { signal: AbortSignal.timeout(8000), cache: "no-store" });
       if (!r.ok) throw new Error("bad status");
       const s = await r.json();
       if (s && s.online) setLive(s); else setDark();
@@ -208,7 +208,7 @@ const BENCH_SLATE = [
   async function pollTally() {
     if (!endpoint) { render(); return; }
     try {
-      const r = await fetch(endpoint + "/status", { signal: AbortSignal.timeout(6000) });
+      const r = await fetch(endpoint + "/status", { signal: AbortSignal.timeout(6000), cache: "no-store" });
       if (r.ok) { const s = await r.json(); if (s && s.tally) { Object.assign(counts, s.tally); tallyKnown = true; } }
     } catch (e) { /* dark bench: counts stay as last known */ }
     render();
