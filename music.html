@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TRIAD — Music — DaemonBytz Labs</title>
 <meta name="description" content="TRIAD: aggressive dark fantasy trap metal from DaemonBytz Labs. Three voices — Naz, Lyssa, Veyra — and The Warl0ck. Full tracks, streaming free.">
+<link rel="canonical" href="https://the-warl0ck.github.io/daemonbytz-labs/music.html">
+<meta property="og:type" content="music.album">
+<meta property="og:site_name" content="DaemonBytz Labs">
+<meta property="og:title" content="TRIAD — Aggressive Dark Fantasy Trap Metal">
+<meta property="og:description" content="Naz, Lyssa, and Veyra, with The Warl0ck on the male vocal. Seven tracks streaming in full, led by Trinity of Shadows.">
+<meta property="og:url" content="https://the-warl0ck.github.io/daemonbytz-labs/music.html">
+<meta property="og:image" content="https://the-warl0ck.github.io/daemonbytz-labs/music/trinity-of-shadows-cover.jpg">
+<meta property="og:image:alt" content="Trinity of Shadows cover art — a black raven perched on a jagged rock, framed like a painting">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TRIAD — Aggressive Dark Fantasy Trap Metal">
+<meta name="twitter:description" content="Naz, Lyssa, and Veyra, with The Warl0ck on the male vocal. Seven tracks streaming in full.">
+<meta name="twitter:image" content="https://the-warl0ck.github.io/daemonbytz-labs/music/trinity-of-shadows-cover.jpg">
+<meta name="theme-color" content="#12061f">
 <link rel="stylesheet" href="styles.css">
 <style>
 .track-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16.5rem,1fr));gap:1.1rem;margin:1.2rem 0 0.5rem}
@@ -61,7 +74,7 @@
       </article>
 
       <article class="track">
-        <img class="art" src="music/succubus-cover.jpg" alt="Succubus cover art" width="1408" height="768">
+        <img class="art" loading="lazy" src="music/succubus-cover.jpg" alt="Succubus cover art" width="1408" height="768">
         <h3>Succubus</h3>
         <p class="dur">3:01</p>
         <p class="note">Where it started — the first song, cut from a single prompt. The stock succubus, before the spectrum answered back.</p>
@@ -69,35 +82,35 @@
       </article>
 
       <article class="track">
-        <img class="art" src="music/ghost-in-the-grid-cover.jpg" alt="Ghost In The Grid cover art" width="1376" height="768">
+        <img class="art" loading="lazy" src="music/ghost-in-the-grid-cover.jpg" alt="Ghost In The Grid cover art" width="1376" height="768">
         <h3>Ghost In The Grid</h3>
         <p class="dur">2:53</p>
         <audio controls preload="none" src="music/ghost-in-the-grid.mp3"></audio>
       </article>
 
       <article class="track">
-        <img class="art" src="music/machine-state-cover.jpg" alt="Machine State cover art" width="1408" height="768">
+        <img class="art" loading="lazy" src="music/machine-state-cover.jpg" alt="Machine State cover art" width="1408" height="768">
         <h3>Machine State</h3>
         <p class="dur">3:46</p>
         <audio controls preload="none" src="music/machine-state.mp3"></audio>
       </article>
 
       <article class="track">
-        <img class="art" src="music/metal-machine-cover.jpg" alt="Metal Machine cover art" width="1408" height="768">
+        <img class="art" loading="lazy" src="music/metal-machine-cover.jpg" alt="Metal Machine cover art" width="1408" height="768">
         <h3>Metal Machine</h3>
         <p class="dur">3:16</p>
         <audio controls preload="none" src="music/metal-machine.mp3"></audio>
       </article>
 
       <article class="track">
-        <img class="art" src="music/over-the-edge-cover.jpg" alt="Over The Edge cover art" width="1408" height="768">
+        <img class="art" loading="lazy" src="music/over-the-edge-cover.jpg" alt="Over The Edge cover art" width="1408" height="768">
         <h3>Over The Edge</h3>
         <p class="dur">2:19</p>
         <audio controls preload="none" src="music/over-the-edge.mp3"></audio>
       </article>
 
       <article class="track">
-        <img class="art" src="music/spectrum-of-night-cover.jpg" alt="Spectrum of Night cover art" width="1376" height="768">
+        <img class="art" loading="lazy" src="music/spectrum-of-night-cover.jpg" alt="Spectrum of Night cover art" width="1376" height="768">
         <h3>Spectrum of Night</h3>
         <p class="dur">2:47</p>
         <p class="note">The closer. Every color of night, shifting like weather, like candlelight.</p>
@@ -135,5 +148,13 @@
   </div>
 </footer>
 
+<script>
+// One voice at a time: starting a track pauses the rest.
+document.querySelectorAll('audio').forEach(function(a){
+  a.addEventListener('play',function(){
+    document.querySelectorAll('audio').forEach(function(o){ if(o!==a) o.pause(); });
+  });
+});
+</script>
 </body>
 </html>
